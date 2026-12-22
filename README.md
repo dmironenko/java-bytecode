@@ -110,3 +110,30 @@
 - [Java Virtual Machine Specification](https://docs.oracle.com/javase/specs/jvms/se25/html/index.html)
 - [Class-File API — документация JDK](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/classfile/package-summary.html)
 - [JEP 484 — Class-File API](https://openjdk.org/jeps/484)
+
+## Решение
+
+Для сборки и запуска требуется jdk 21
+
+```sh
+./gradlew installDist
+build/install/java-bytecode/bin/java-bytecode <input.jar> <output.json>
+```
+
+Первый аргумент — путь к jar для анализа, второй — путь к json отчету. Например:
+
+```sh
+build/install/java-bytecode/bin/java-bytecode src/main/resources/sample.jar reports/sample.json
+```
+
+Программа читает байткод классов с помощью asm без запуска исследуемой программы. Она выводит результаты в консоль и сохраняет в json метрики всего jar и отдельных классов: глубину наследования, abc, число переопределенных методов и полей
+
+Учитываются только предки внутри jar. Интерфейсы используются для поиска переопределений, но не входят в средние метрики классов. Версии классов из `META-INF/versions/` пропускаются, asm 9.5 поддерживает class файлы до java 21
+
+Готовые отчеты для `sample.jar`, `guava.jar` и `fescar.jar` находятся в `reports/`
+
+Проверить тесты, форматирование и линтер можно командой:
+
+```sh
+./gradlew test spotlessCheck pmdMain pmdTest
+```
